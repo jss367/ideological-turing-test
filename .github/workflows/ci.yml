@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check script syntax
+        run: node --check script.js
+      - name: Validate topics.json
+        run: |
+          node -e "const t = require('./topics.json'); if (!Array.isArray(t) || !t.every(x => typeof x.topic === 'string' && Array.isArray(x.positions) && x.positions.length > 0)) { console.error('topics.json: every entry needs a topic and at least one position'); process.exit(1); }"
